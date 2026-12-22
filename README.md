@@ -1,6 +1,6 @@
 # OpenSchola API
 
-Backend of OpenSchola, the student portal for THPT Chuyên Lương Văn Chánh: FastAPI, Pydantic and Python 3.12. It works with [schola-portal-web](https://github.com/sciencelab-ltd/schola-portal-web) and [schola-portal-infra](https://github.com/sciencelab-ltd/schola-portal-infra).
+Backend of OpenSchola, the student portal for THPT Chuyên Lương Văn Chánh: FastAPI, Pydantic and Python 3.14. It works with [schola-portal-web](https://github.com/sciencelab-ltd/schola-portal-web) and [schola-portal-infra](https://github.com/sciencelab-ltd/schola-portal-infra).
 
 The repository currently holds the foundation: settings, logging, error responses, health endpoints, tests and the container. Database, sign-in, background jobs and features are not built yet.
 
