@@ -1,0 +1,146 @@
+[build-system]
+requires = ["uv_build>=0.13.14,<1.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = "."
+
+[project]
+name = "schola-portal-api"
+version = "0.0.0"
+description = "Backend API of the OpenSchola student portal."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14,<3.15"
+authors = [{ name = "OpenSchola Maintainers" }]
+dependencies = [
+    "colorlog>=6.12.0,<7.0",
+    "fastapi>=0.167.0,<1.0",
+    "pydantic>=2.14.4,<3.0",
+    "pydantic-settings>=2.16.4,<3.0",
+    "scalar-fastapi>=1.14.0,<2.0",
+    "uvicorn[standard]>=0.56.0,<1.0",
+]
+
+[dependency-groups]
+dev = [
+    "commitizen>=4.20.1,<5.0",
+    "httpx>=0.29.0,<1.0",
+    "pre-commit>=4.7.0,<5.0",
+    "pytest>=9.2.0,<10.0",
+    "pytest-asyncio>=1.5.0,<2.0",
+    "pytest-cov>=7.0,<8.0",
+    "pytest-timeout>=2.4,<3.0",
+    "ruff>=0.17.7,<1.0",
+    "ty",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+src = ["app", "tests"]
+exclude = []
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "C4",
+    "SIM",
+    "RUF",
+    "ANN",
+    "ARG",
+    "ASYNC",
+    "DTZ",
+    "FAST",
+    "G",
+    "LOG",
+    "PERF",
+    "PT",
+    "PTH",
+    "RET",
+    "S",
+    "T20",
+    "TID",
+]
+ignore = []
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.lint.per-file-ignores]
+# Pytest assertions are the intended test contract mechanism.
+"tests/**/*.py" = ["S101"]
+# Uvicorn must bind all interfaces when the container publishes the service port.
+"app/core/config.py" = ["S104"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = ["app/**/*.py", "tests/**/*.py"]
+exclude = [
+    ".venv/**",
+    "build/**",
+    "dist/**",
+    "__pycache__/**",
+]
+
+[tool.ty.rules]
+invalid-argument-type = "error"
+invalid-assignment = "error"
+invalid-explicit-return = "error"
+possibly-unresolved-reference = "error"
+import-not-found = "error"
+
+[tool.ty.terminal]
+output-format = "full"
+error-on-warning = true
+
+[tool.commitizen]
+# Reads and writes the version in pyproject.toml and uv.lock.
+version_provider = "uv"
+version_files = ['app/core/config.py:default="\d+\.\d+\.\d+"']
+tag_format = "v$version"
+update_changelog_on_bump = true
+# Breaking changes raise the minor version until the project chooses to release 1.0.0.
+major_version_zero = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+asyncio_default_test_loop_scope = "function"
+addopts = "-ra --strict-config --strict-markers --import-mode=importlib -m 'not integration and not acceptance and not live and not slow'"
+timeout = 30
+timeout_method = "thread"
+markers = [
+    "unit: pure logic without filesystem, database, or network boundaries",
+    "component: in-process API or service behavior with controlled dependencies",
+    "integration: requires local infrastructure such as a database or object store",
+    "acceptance: validates a versioned representative business dataset",
+    "live: requires explicitly authorized external credentials or providers",
+    "slow: intentionally exceeds the default suite duration expectation",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+precision = 2
+fail_under = 90
+show_missing = true

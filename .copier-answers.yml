@@ -1,0 +1,8 @@
+# Written by Copier, which needs it for `copier update`. Do not edit.
+_commit: v0.4.0
+_src_path: gh:vanlinhtruongdang/ai-engineering-fast-api-template
+author: OpenSchola Maintainers
+description: Backend API of the OpenSchola student portal.
+github_owner: vanlinhtruongdang
+project_name: OpenSchola API
+project_slug: schola-portal-api
