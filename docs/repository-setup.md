@@ -31,4 +31,4 @@ Dependabot reads [`dependabot.yml`](../.github/dependabot.yml) from the default 
 
 ## License
 
-The code is under [AGPL-3.0](../LICENSE). `license` in [`package.json`](../package.json) and the label in the [`Dockerfile`](../Dockerfile) name the same license.
+The code is under [AGPL-3.0-or-later](../LICENSE). `license` in [`package.json`](../package.json) and the label in the [`Dockerfile`](../Dockerfile) name the same license.

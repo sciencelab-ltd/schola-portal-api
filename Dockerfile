@@ -9,7 +9,7 @@ FROM node:26.15.1-trixie-slim AS runtime
 
 LABEL org.opencontainers.image.title="OpenSchola API" \
       org.opencontainers.image.source="https://github.com/sciencelab-ltd/schola-portal-api" \
-      org.opencontainers.image.licenses="AGPL-3.0-only"
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 
 # Debian publishes security fixes before the base image is rebuilt with them.
 # The runtime never installs packages, and image scans report the libraries bundled with npm.

@@ -45,4 +45,4 @@ scripts/smoke-container.sh    # builds the image, migrates, starts and stops it
 
 ## License
 
-[AGPL-3.0](LICENSE). The icons in the diagrams are from Microsoft under the [MIT license](docs/diagrams/backend-architecture/fluent.LICENSE.txt).
+[AGPL-3.0-or-later](LICENSE). The icons in the diagrams are from Microsoft under the [MIT license](docs/diagrams/backend-architecture/fluent.LICENSE.txt).
