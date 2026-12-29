@@ -28,7 +28,7 @@ How the parts work is described in the [architecture](../docs/architecture.md). 
 - Create routers with `createRouter()` and routes with `createRoute()`. Spread `...problemResponse` into the responses.
 - Set `required: true` on a request body. Without it, a request that has no `Content-Type` skips the validation.
 - Throw `HTTPException` for an expected failure. Never put internal details or submitted values in the message.
-- The API and the web app are deployed separately. Add the new field or route, move the web app, then remove the old one.
+- The API and the web app are deployed separately. Add the new field or route, move the web app, then remove the old one. CI refuses a change of `openapi.json` that breaks a client. To remove something, mark it `deprecated: true` in an earlier pull request.
 - Run `bun run openapi` after a change and commit the result.
 - Keep secrets such as invitation tokens out of the path and the query: the path is logged.
 
@@ -36,7 +36,7 @@ How the parts work is described in the [architecture](../docs/architecture.md). 
 
 - Read and write group or personal data only inside `withScope()`, with groups that come from a membership check.
 - Every new table forces row-level security. The list of exceptions in `tests/db/database.test.ts` is for Better Auth and Kysely only.
-- A migration that is on `dev` never changes. Add a new file. It must leave the previous version of the API working.
+- A migration that is on `main` never changes. Add a new file. It must leave the previous version of the API working.
 - After updating Better Auth, a test shows the SQL that is missing. Put it in a new migration.
 - Send a job with the transaction of the change, with identifiers only.
 
