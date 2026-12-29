@@ -1,0 +1,41 @@
+# The API on the network of schola-portal-infra, which must be running.
+#   docker compose up --build --detach
+# Roll back to an older image without its older migrations: docker compose up --no-deps --detach api
+
+x-app: &app
+  image: schola-portal-api:${API_IMAGE_TAG:-local}
+  build: .
+  env_file: ${API_ENV_FILE:-.env}
+  networks:
+    - infra
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  migrate:
+    <<: *app
+    command: ["node", "src/db/migrate.ts"]
+    restart: "no"
+
+  api:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # Reachable from this machine only. The tunnel uses http://api:1114 on the network.
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-1114}:${SERVER_PORT:-1114}"
+    restart: unless-stopped
+    # Longer than the time src/server.ts gives running requests and jobs to finish.
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  infra:
+    external: true
+    name: ${INFRA_NETWORK_NAME:?Set INFRA_NETWORK_NAME in .env}
