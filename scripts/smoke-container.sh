@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the image and run compose.yml against a temporary PostgreSQL, the way a server does:
+# Build the image and run compose.yml, plus a port, against a temporary PostgreSQL:
 # migrate twice, answer /ready, stop cleanly. Removes everything it created.
 set -euo pipefail
 
@@ -7,7 +7,7 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
 name=schola-api-smoke
 env_file="$(mktemp)"
-compose=(docker compose --project-name "$name" --env-file "$env_file")
+compose=(docker compose --project-name "$name" --env-file "$env_file" -f compose.yml -f compose.dev.yml)
 export API_IMAGE_TAG=smoke API_ENV_FILE="$env_file"
 
 cleanup() {

@@ -1,0 +1,6 @@
+# Development and tests only: a port on this machine.
+# Keep 127.0.0.1, so that no other machine on the network can connect.
+services:
+  api:
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-1114}:${SERVER_PORT:-1114}"

@@ -20,10 +20,10 @@ The API listens on `http://localhost:1114`. `/health` tells whether the process 
 With Docker, on the network that schola-portal-infra creates (the database host in `.env` is then `postgres`):
 
 ```bash
-docker compose up --build
+docker compose -f compose.yml -f compose.dev.yml up --build
 ```
 
-This applies the migrations first, then starts the API.
+This applies the migrations first, then starts the API. [`compose.dev.yml`](compose.dev.yml) opens the port on this machine. Staging and production use `compose.yml` alone, which opens none.
 
 ## Check a change
 
