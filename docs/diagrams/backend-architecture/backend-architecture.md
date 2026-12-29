@@ -10,16 +10,18 @@ Phần nền (HTTP, đăng nhập, database, việc chạy nền) đã có code 
 | Thẻ vạch xanh ngọc | Nơi lưu dữ liệu |
 | Thẻ vạch xám | Phần nằm ngoài `api`; viền đứt là dịch vụ bên ngoài dự án |
 | Mũi tên liền | Gọi trực tiếp, từ bên gọi tới bên được gọi |
-| Mũi tên đứt | Trả lời, hoặc chạy nền |
+| Mũi tên đứt | Trả lời, chạy nền, hoặc lời gọi dự kiến (có ghi trên hình) |
 | Màu đỏ | Bị từ chối, không đọc được |
 
 ## 1. Năm module
 
-![Năm module people, schedule, posts, notify, vault, dữ liệu mỗi module giữ và chiều được gọi nhau](previews/backend-architecture-modules.drawio.png)
+![Năm module people, schedule, posts, notify, vault, dữ liệu mỗi module giữ, chiều được gọi nhau và lời gọi dự kiến sang cms](previews/backend-architecture-modules.drawio.png)
 
 *Trang "1. Năm module".*
 
 **`people` nằm dưới cùng và không gọi ai.** Lớp, câu lạc bộ và đội tuyển đều là nhóm. Mọi câu hỏi "ai được làm gì, trong nhóm nào, còn hạn không" chỉ có một nơi trả lời.
+
+**CI kiểm tra chiều gọi.** Một module chỉ được import `index.ts` của module mà nó có mũi tên tới, xem [bảng thư mục](../../architecture.md#folders).
 
 **Không có vòng gọi.** `people` cũng có việc cần nhắc, như sắp hết nhiệm kỳ (F08) hay ngoại lệ sắp quá hạn (F08a). Khi đó `notify` chạy định kỳ và hỏi `people`, thay vì `people` gọi `notify`.
 
@@ -28,6 +30,8 @@ Phần nền (HTTP, đăng nhập, database, việc chạy nền) đã có code 
 **`vault` đứng riêng.** Sổ điểm thuộc về tài khoản, không thuộc lớp hay campus. Danh sách môn do app lấy từ lịch rồi ghép trên thiết bị.
 
 **Bài công khai không ở đây.** F06a và F11 thuộc `cms` trong repo web. `cms` không đọc được dữ liệu của `api`.
+
+**Đề thi công khai thì hỏi `cms` (dự kiến).** Khi tìm tài liệu (F09), `posts` gọi `http://cms:4321` trong mạng Docker, không đọc database `schola_cms`. `cms` tự tìm không dấu và chỉ trả bài đã đăng. Endpoint chưa thiết kế, chưa có code.
 
 ## 2. Đổi phòng một buổi học
 
