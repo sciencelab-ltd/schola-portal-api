@@ -21,7 +21,7 @@ Every change starts from an issue. The pull request comes after it.
 4. Run `scripts/verify.sh`. After changing a route, run `bun run openapi` and commit `openapi.json`.
 5. Open a pull request into `dev` with `Refs #<issue>` at the top. Only `dev` can be merged into `main`.
 
-Write issues, pull requests and comments in Vietnamese; commit messages, code and documentation in English. The [language table](.agents/git-conventions.md#language) has the details.
+Write issues, pull requests, comments and diagrams in Vietnamese; commit messages, code and other documentation in English. The [language table](.agents/git-conventions.md#language) has the details.
 
 One issue can have several pull requests. `Closes #<issue>` has no effect on `dev`, because GitHub only follows it on the default branch. Close the issue by hand when it is done.
 

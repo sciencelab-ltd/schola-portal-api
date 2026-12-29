@@ -36,7 +36,7 @@ Rules that hold in all three repositories:
 ## Working rules
 
 - Use Bun to install libraries and Node to run the code and the tests.
-- Do not add Redis or another service: the job queue runs on PostgreSQL. The [planned libraries](docs/architecture.md#planned-not-built) arrive with the first feature that uses them.
+- Do not add Redis or another service: the job queue runs on PostgreSQL. The [planned libraries](docs/architecture.md#planned-not-installed) arrive with the first feature that uses them.
 - Put code where the [folder table](docs/architecture.md#folders) says. A test refuses other folders and wrong imports between modules. Do not add empty files, tables or layers for later.
 - `scripts/verify.sh` is the default check. Report what you ran and what you could not check.
 - Never put credentials in source, logs, fixtures or documentation. `.env.example` holds placeholders only.

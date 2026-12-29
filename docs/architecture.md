@@ -131,7 +131,7 @@ Put identifiers in a job, not content. A job can run twice, so running it again 
 
 On `SIGTERM` the API stops accepting connections, gives running requests 10 seconds and running jobs 15 seconds, then disconnects. pg-boss marks a job that did not finish as failed, and retries it if the queue allows. `compose.yml` waits 30 seconds before it kills the container.
 
-## Planned, not built
+## Planned, not installed
 
 **Search in public exam papers (F09).** `posts` will ask `cms` at `http://cms:4321` inside the Docker network. `cms` ignores accents and returns published posts only. The API never reads the `schola_cms` database. The endpoint is not designed yet.
 
