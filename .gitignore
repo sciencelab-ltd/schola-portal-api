@@ -1,12 +1,37 @@
+node_modules/
+dist/
+coverage/
+
+# Secrets: only the template with placeholders is tracked
 .env
 .env.*
 !.env.example
 *.pem
 *.key
-node_modules/
-dist/
-build/
-coverage/
-__pycache__/
-.venv/
+
+# Editor and OS
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Personal agent tooling from the template: stays on each machine, not shared
+/.agents/*
+!/.agents/typescript-conventions.md
+!/.agents/git-conventions.md
+!/.agents/testing-guidelines.md
+/.claude/
+/.codex/
+/.github/agents/
+/.github/copilot-instructions.md
+/.github/hooks/
+/.gitnexus/
+/.gitnexusrc
+/assets/diagrams/
+/scripts/demo/
+/scripts/gitnexus-refresh.sh
+/scripts/install-skills.sh
+/skills-catalog.json
+/skills-lock.json
+/tests/scripts/
