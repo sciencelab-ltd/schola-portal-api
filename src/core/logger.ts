@@ -8,6 +8,8 @@ export const logger = pino({
   formatters: { level: (level) => ({ level }) },
   timestamp: pino.stdTimeFunctions.isoTime,
   base: null,
+  // PostgreSQL puts the values of the refused row here.
+  redact: { paths: ["err.detail"], remove: true },
   mixin() {
     const requestId = tryGetContext<AppEnv>()?.get("requestId");
     return requestId ? { request_id: requestId } : {};

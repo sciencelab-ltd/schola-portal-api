@@ -26,7 +26,10 @@ function problems(file: string, code: string): string[] {
   const from = partOf(file);
   if (!from) return [`${file}: no place for this file in docs/architecture.md`];
 
-  const imports = code.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["'`](\.[^"'`]*)["'`]/g);
+  // Comments may stand between the keyword and the path.
+  const imports = code.matchAll(
+    /(?:\bfrom|\bimport)\s*\(?(?:\s|\/\*.*?\*\/|\/\/[^\n]*\n)*["'`](\.[^"'`]*)["'`]/gs,
+  );
   return [...imports].flatMap(([, specifier = ""]) => {
     const target = path.posix.join(path.posix.dirname(file), specifier);
     const to = partOf(target);
@@ -75,6 +78,8 @@ test.each([
     `export * from "${specifier}";`,
     `import "${specifier}";`,
     `await import("${specifier}");`,
+    `await import(/* later */ "${specifier}");`,
+    `await import(\n  // later\n  "${specifier}"\n);`,
   ]) {
     expect(problems(file, code), code).toHaveLength(1);
   }

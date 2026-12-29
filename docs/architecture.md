@@ -84,7 +84,7 @@ Every failed request outside `/api/auth` returns `application/problem+json` as d
 
 - Throw `HTTPException(status, { message })`. The message goes into `detail`.
 - A validation error names the field and the rule, never the value. A field name can still come from the request.
-- Any other exception returns 500 with a fixed text. The log holds the cause under the same `request_id`.
+- Any other exception returns 500 with a fixed text. The log holds the cause under the same `request_id`, without the row values that PostgreSQL adds to its errors.
 - Better Auth keeps its own `{ code, message }` shape, which its client library expects.
 
 ## Database
@@ -127,7 +127,7 @@ Put identifiers in a job, not content. A job can run twice, so running it again 
 
 ## Health and shutdown
 
-`/health` answers while the process runs. `/ready` queries the database and returns 503 after two seconds without an answer. Both also exist under `/api/v1`, for checks from outside.
+`/health` answers while the process runs. `/ready` queries the database and returns 503 after two seconds without an answer. From outside the Docker network they are `/api/v1/health` and `/api/v1/health/ready`.
 
 On `SIGTERM` the API stops accepting connections, gives running requests 10 seconds and running jobs 15 seconds, then disconnects. pg-boss marks a job that did not finish as failed, and retries it if the queue allows. `compose.yml` waits 30 seconds before it kills the container.
 

@@ -39,7 +39,7 @@ Phần nền (HTTP, đăng nhập, database, việc chạy nền) đã có code 
 
 *Trang "2. Đổi phòng một buổi học". Phòng, buổi và số phiên bản là ví dụ.*
 
-**Quyền được kiểm tra hai lớp.** `people` trả lời cán sự phụ trách nhóm nào. Kết quả đó được đặt làm ngữ cảnh của transaction, và RLS của PostgreSQL chỉ cho thấy dữ liệu trong ngữ cảnh. Code quên lọc thì truy vấn không trả dòng nào.
+**Quyền được kiểm tra hai lớp.** `people` trả lời cán sự phụ trách nhóm nào. Kết quả đó được đặt làm ngữ cảnh của transaction, và RLS của PostgreSQL chỉ cho thấy dữ liệu trong ngữ cảnh. Code quên lọc thì truy vấn không trả dòng nào. Việc đọc tư cách thành viên có nằm chung transaction với thao tác ghi không thì chưa chốt, xem mục 4 phần "Chưa chốt" của [#2](https://github.com/sciencelab-ltd/schola-portal-api/issues/2).
 
 **Không ghi đè âm thầm (R5).** App gửi kèm phiên bản đang xem. Nếu buổi đã đổi, server trả 409 và người đến sau quyết định lại.
 

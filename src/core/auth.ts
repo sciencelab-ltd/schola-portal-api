@@ -17,13 +17,15 @@ function authOptions(db: Kysely<Database>, config: Config) {
     // People join by invitation only, see createAccount.
     emailAndPassword: { enabled: true, disableSignUp: true },
     plugins: [username()],
-    // It tells anyone whether a username exists.
-    disabledPaths: ["/is-username-available"],
+    // Both tell anyone whether a username exists, sign-up even when it is disabled.
+    disabledPaths: ["/is-username-available", "/sign-up/email"],
     rateLimit: { enabled: config.ENVIRONMENT !== "development" },
     logger: {
       log: (level, message, ...args) => {
-        const err = args.find((arg) => arg instanceof Error);
-        logger[level]({ err, source: "better-auth" }, message);
+        // Better Auth sometimes passes the error in place of the message.
+        const err = [message, ...args].find((arg: unknown) => arg instanceof Error);
+        // After the colon comes what the browser sent, such as a callback URL with a token.
+        logger[level]({ err, source: "better-auth" }, String(message).split(":", 1)[0]);
       },
     },
     advanced: {

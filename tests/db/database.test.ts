@@ -90,11 +90,18 @@ test("row-level security shows only the groups in scope, on a reused connection"
 
     expect(await read({ campusId, groupIds: [groupA] })).toEqual(["a"]);
     const accountId = randomUUID();
+    const inScope = sql`select scope_account_id() account, scope_campus_id() campus, scope_group_ids() groups`;
     expect(await read({ accountId, campusId, groupIds: [groupA, groupB] })).toEqual(["a", "b"]);
 
+    const scope = { accountId, campusId, groupIds: [groupA] };
+    expect((await withScope(db, scope, (trx) => inScope.execute(trx))).rows).toEqual([
+      { account: accountId, campus: campusId, groups: [groupA] },
+    ]);
+
     // Nothing is left of the previous scope: outside one, with an empty one, after a failure.
-    const left = sql`select scope_account_id() account, scope_campus_id() campus, scope_group_ids() groups`;
-    expect((await left.execute(db)).rows).toEqual([{ account: null, campus: null, groups: null }]);
+    expect((await inScope.execute(db)).rows).toEqual([
+      { account: null, campus: null, groups: null },
+    ]);
     expect((await sql`select * from note`.execute(db)).rows).toEqual([]);
     expect(await read({})).toEqual([]);
     expect(await read({ campusId, groupIds: [] })).toEqual([]);

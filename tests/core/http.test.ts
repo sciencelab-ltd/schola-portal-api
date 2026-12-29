@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { type AddressInfo, createServer } from "node:net";
 import { createRoute, z } from "@hono/zod-openapi";
@@ -142,4 +143,26 @@ test("health, readiness and system info", async () => {
     version: expect.any(String),
     environment: "development",
   });
+});
+
+test("the log of a database error leaves out the values of the row", async () => {
+  const { url } = await migratedDatabase();
+  const lines = execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "--eval",
+      `import { sql } from "kysely";
+       import { logger } from "./src/core/logger.ts";
+       import { createDatabase } from "./src/db/database.ts";
+       const db = createDatabase(${JSON.stringify(url)});
+       await sql\`create table note (body text not null, day date not null)\`.execute(db);
+       await sql\`insert into note values ('hunter2', null)\`.execute(db)
+         .catch((err) => logger.error({ err }, "failed"));
+       await db.destroy();`,
+    ],
+    { encoding: "utf8" },
+  );
+  expect(lines).toContain("not-null constraint");
+  expect(lines).not.toContain("hunter2");
 });

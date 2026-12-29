@@ -1,7 +1,8 @@
 import { sql } from "kysely";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { createApp } from "../../src/app.ts";
-import { createAccount } from "../../src/core/auth.ts";
+import { createAccount, createAuth } from "../../src/core/auth.ts";
+import { logger } from "../../src/core/logger.ts";
 import { migratedDatabase, testConfig } from "../support.ts";
 
 const config = testConfig();
@@ -21,22 +22,30 @@ async function setup() {
   return { app, db, post, countUsers };
 }
 
-test("public sign-up is closed", async () => {
-  const { post, countUsers } = await setup();
-  const response = await post("/sign-up/email", {
-    ...account,
-    name: "A",
-    email: "a@student.invalid",
-  });
-  expect(response.status).toBe(400);
-  expect(await response.json()).toMatchObject({ code: "EMAIL_PASSWORD_SIGN_UP_DISABLED" });
-  expect(response.headers.get("X-Request-ID")).toBeTruthy();
-  expect(await countUsers()).toBe(0);
+test("public sign-up is closed and does not tell whether a username exists", async () => {
+  const { db, post, countUsers } = await setup();
+  await db.transaction().execute((trx) => createAccount(trx, config, account));
+  for (const username of [account.username, "hs.10a1.08"]) {
+    const email = "a@student.invalid";
+    const response = await post("/sign-up/email", { ...account, username, name: "A", email });
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe("Not Found");
+    expect(response.headers.get("X-Request-ID")).toBeTruthy();
+    expect((await post("/is-username-available", { username })).status).toBe(404);
+  }
+  expect(await countUsers()).toBe(1);
 });
 
-test("nobody can ask whether a username exists", async () => {
-  const { post } = await setup();
-  expect((await post("/is-username-available", { username: account.username })).status).toBe(404);
+test("the log of Better Auth leaves out what the browser sent", async () => {
+  const { db } = await setup();
+  const log = vi.spyOn(logger, "error");
+  const context = await createAuth(db, config).$context;
+  context.logger.error("Invalid callbackURL: https://other.invalid/?token=hunter2");
+  expect(log).toHaveBeenLastCalledWith(expect.anything(), "Invalid callbackURL");
+  const err = new Error("the database is gone");
+  context.logger.error(err as unknown as string);
+  expect(log).toHaveBeenLastCalledWith(expect.objectContaining({ err }), "Error");
+  log.mockRestore();
 });
 
 test("an account made without an email signs in and has a session", async () => {
