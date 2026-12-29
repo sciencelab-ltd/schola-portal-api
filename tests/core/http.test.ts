@@ -159,10 +159,13 @@ test("the log of a database error leaves out the values of the row", async () =>
        await sql\`create table note (body text not null, day date not null)\`.execute(db);
        await sql\`insert into note values ('hunter2', null)\`.execute(db)
          .catch((err) => logger.error({ err }, "failed"));
+       await sql\`select \${'hunter2 "quoted"'}::uuid\`.execute(db)
+         .catch((err) => logger.error({ err }, "failed"));
        await db.destroy();`,
     ],
     { encoding: "utf8" },
   );
   expect(lines).toContain("not-null constraint");
+  expect(lines).toContain("invalid input syntax for type uuid");
   expect(lines).not.toContain("hunter2");
 });
