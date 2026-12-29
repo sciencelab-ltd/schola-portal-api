@@ -17,8 +17,13 @@ function authOptions(db: Kysely<Database>, config: Config) {
     // People join by invitation only, see createAccount.
     emailAndPassword: { enabled: true, disableSignUp: true },
     plugins: [username()],
-    // Both tell anyone whether a username exists, sign-up even when it is disabled.
-    disabledPaths: ["/is-username-available", "/sign-up/email"],
+    disabledPaths: [
+      // Both tell anyone whether a username exists, sign-up even when it is disabled.
+      "/is-username-available",
+      "/sign-up/email",
+      // Lets a student replace the assigned username, and set any name or image.
+      "/update-user",
+    ],
     rateLimit: { enabled: config.ENVIRONMENT !== "development" },
     logger: {
       log: (level, message, ...args) => {
