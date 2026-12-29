@@ -8,6 +8,17 @@ Git history should let another contributor review one concern at a time. Reposit
 - Put `Refs #<number>` at the top of the pull request. `Closes` has no effect, because pull requests go into `dev` and the default branch is `main`. Close the issue by hand when all its work is merged.
 - One issue can have several pull requests when that makes them easier to review.
 
+## Language
+
+The team is Vietnamese. What people discuss is in Vietnamese, what ships with the code is in English. The three repositories follow the same table.
+
+| Where | Language |
+| --- | --- |
+| Title and body of issues and pull requests, comments, reviews | Vietnamese, with technical terms in English. A pull request title is `<type>: <Vietnamese description>` |
+| Diagrams and the pages that explain them | Vietnamese |
+| Commit messages, code, code comments, all other documentation, `AGENTS.md`, `.agents/` | English |
+| Issue and pull request templates | English, filled in with Vietnamese |
+
 ## Branch flow
 
 - Start change branches from the current `dev` and open their pull requests into `dev`.
