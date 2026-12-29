@@ -47,7 +47,7 @@ Phần nền (HTTP, đăng nhập, database, việc chạy nền) đã có code 
 
 **Job nằm trong cùng transaction.** Lịch đã lưu thì chắc chắn có job gửi tin. Rollback thì không có job.
 
-**Quyền được kiểm tra lại lúc gửi và lúc mở (Q3).** Người vừa rời nhóm không nhận tin. Thông báo chỉ nói lịch có cập nhật.
+**Quyền được kiểm tra lại lúc gửi và lúc mở (Q3).** Người vừa rời nhóm không nhận tin. Mặc định thông báo chỉ nói lịch có cập nhật. Học sinh có thể chọn hiện môn, giờ và phòng.
 
 ## 3. Ranh giới sổ điểm
 

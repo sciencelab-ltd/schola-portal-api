@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
     # "edited" reruns the checks when the base branch changes.
     types: [opened, synchronize, reopened, edited]
@@ -29,12 +29,6 @@ jobs:
           --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
           --health-interval 2s --health-timeout 5s --health-retries 30
     steps:
-      - name: Require dev for main pull requests
-        if: github.event_name == 'pull_request' && github.base_ref == 'main'
-        env:
-          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-          PR_HEAD_REF: ${{ github.head_ref }}
-        run: test "$PR_HEAD_REPO" = "$GITHUB_REPOSITORY" && test "$PR_HEAD_REF" = dev
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Commit message and secret checks read the history.
@@ -50,12 +44,16 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - name: Check commit messages
+      - name: Check commit messages and the title
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: uvx --from commitizen cz check --rev-range "$BASE_SHA..$HEAD_SHA"
+          # The title becomes the commit on main, because pull requests are squashed.
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          uvx --from commitizen cz check --rev-range "$BASE_SHA..$HEAD_SHA"
+          uvx --from commitizen cz check --message "$PR_TITLE"
       - name: Run file hooks
         run: uvx pre-commit run --all-files --show-diff-on-failure
       - name: Scan history for secrets
@@ -69,6 +67,20 @@ jobs:
       - run: scripts/verify.sh
         env:
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+      - name: Check that the web app still understands the API
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # v1.46.0
+          OASDIFF: tufin/oasdiff@sha256:67581554d27e2ea46d16723da327be473d4d5480541f57dabb91fee8a7ae06cf
+        run: |
+          if ! git cat-file -e "$BASE_SHA:openapi.json"; then
+            echo "The base branch has no openapi.json yet."
+            exit 0
+          fi
+          git show "$BASE_SHA:openapi.json" > "$RUNNER_TEMP/base.json"
+          docker run --rm --volume "$RUNNER_TEMP/base.json:/base.json:ro" --volume "$PWD/openapi.json:/new.json:ro" \
+            "$OASDIFF" breaking --fail-on ERR /base.json /new.json
   container:
     runs-on: ubuntu-latest
     steps:

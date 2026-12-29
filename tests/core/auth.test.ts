@@ -11,16 +11,22 @@ const account = { username: "hs.10a1.07", password: "mat-khau-gia-de-test" };
 async function setup() {
   const { db } = await migratedDatabase();
   const app = createApp(config, db);
-  const post = (path: string, body: object) =>
+  const post = (path: string, body: object, headers: Record<string, string> = {}) =>
     app.request(`${config.APP_URL}/api/auth${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Origin: config.APP_URL },
+      headers: { "Content-Type": "application/json", Origin: config.APP_URL, ...headers },
       body: JSON.stringify(body),
     });
   const countUsers = async () =>
     Number((await sql<{ n: string }>`select count(*) n from "user"`.execute(db)).rows[0]?.n);
   return { app, db, post, countUsers };
 }
+
+const cookieOf = (response: Response) =>
+  response.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
 
 test("public sign-up is closed and does not tell whether a username exists", async () => {
   const { db, post, countUsers } = await setup();
@@ -58,12 +64,8 @@ test("an account made without an email signs in and has a session", async () => 
   const login = await post("/sign-in/username", account);
   expect(login.status).toBe(200);
   expect(login.headers.get("Set-Cookie")).toContain("HttpOnly");
-  const cookie = login.headers
-    .getSetCookie()
-    .map((value) => value.split(";")[0])
-    .join("; ");
   const session = await app.request(`${config.APP_URL}/api/auth/get-session`, {
-    headers: { cookie },
+    headers: { cookie: cookieOf(login) },
   });
   expect(await session.json()).toMatchObject({
     user: {
@@ -72,6 +74,23 @@ test("an account made without an email signs in and has a session", async () => 
       email: expect.stringMatching(/@student\.invalid$/),
     },
   });
+});
+
+test("a signed-in student cannot replace the assigned username, name or image", async () => {
+  const { db, post } = await setup();
+  await db.transaction().execute((trx) => createAccount(trx, config, account));
+  const cookie = cookieOf(await post("/sign-in/username", account));
+  for (const change of [
+    { username: "nguyen.van.a" },
+    { displayUsername: "Nguyễn Văn A" },
+    { name: "Nguyễn Văn A", image: "https://other.invalid/a.png" },
+  ]) {
+    expect((await post("/update-user", change, { cookie })).status).toBe(404);
+  }
+  const users = sql`select "username", "displayUsername", "name", "image" from "user"`;
+  const { rows } = await users.execute(db);
+  const { username } = account;
+  expect(rows).toEqual([{ username, displayUsername: username, name: username, image: null }]);
 });
 
 test("an account disappears with the transaction that created it", async () => {

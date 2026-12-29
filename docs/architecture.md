@@ -84,7 +84,7 @@ Every failed request outside `/api/auth` returns `application/problem+json` as d
 
 - Throw `HTTPException(status, { message })`. The message goes into `detail`.
 - A validation error names the field and the rule, never the value. A field name can still come from the request.
-- Any other exception returns 500 with a fixed text. The log holds the cause under the same `request_id`, without the row values that PostgreSQL adds to its errors.
+- Any other exception returns 500 with a fixed text. The log holds the cause under the same `request_id`, without the values that PostgreSQL adds to its errors.
 - Better Auth keeps its own `{ code, message }` shape, which its client library expects.
 
 ## Database
@@ -109,7 +109,7 @@ pg-boss keeps its own tables in the `pgboss` schema and updates them when the AP
 
 ## Accounts
 
-Public sign-up is closed: people join by invitation, which is not built yet. `createAccount()` makes an account from a username and a password inside the caller's transaction, so an invitation and its account are saved together. Better Auth requires an email address, so the account gets a random one under `student.invalid`, a domain that cannot receive mail. Sessions are rows in the database, not tokens that stay valid after they are revoked.
+Public sign-up is closed: people join by invitation, which is not built yet. `/api/auth/update-user` is closed too, because it would let a student replace the assigned username with a real name. A profile page needs its own route. `createAccount()` makes an account from a username and a password inside the caller's transaction, so an invitation and its account are saved together. Better Auth requires an email address, so the account gets a random one under `student.invalid`, a domain that cannot receive mail. Sessions are rows in the database, not tokens that stay valid after they are revoked.
 
 ## Administrators
 
@@ -140,7 +140,7 @@ Each library below arrives with the first feature that uses it.
 | Library | For | Note |
 | --- | --- | --- |
 | An S3 client | Files of a group, bucket `class-files` | See below |
-| web-push | Notifications | Says only that something changed |
+| web-push | Notifications | Says only that something changed, unless the student chooses to show the subject, time and room |
 | read-excel-file | The timetable file of the school | |
 | Not chosen | Reading a timetable from a photo (F04c) | |
 

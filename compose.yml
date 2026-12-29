@@ -1,5 +1,7 @@
-# The API on the network of schola-portal-infra, which must be running.
-#   docker compose up --build --detach
+# The API on the network of schola-portal-infra, which must be running. Publishes no port: the
+# tunnel uses http://api:1114 on the network.
+# On your machine, with a port on 127.0.0.1:
+#   docker compose -f compose.yml -f compose.dev.yml up --build --detach
 # Roll back to an older image without its older migrations: docker compose up --no-deps --detach api
 
 x-app: &app
@@ -25,9 +27,6 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-    # Reachable from this machine only. The tunnel uses http://api:1114 on the network.
-    ports:
-      - "127.0.0.1:${SERVER_PORT:-1114}:${SERVER_PORT:-1114}"
     restart: unless-stopped
     # Longer than the time src/server.ts gives running requests and jobs to finish.
     stop_grace_period: 30s
