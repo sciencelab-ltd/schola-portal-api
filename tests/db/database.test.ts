@@ -3,16 +3,16 @@ import { getMigrations } from "better-auth/db/migration";
 import { Kysely, PostgresDialect, sql } from "kysely";
 import pg from "pg";
 import { expect, test } from "vitest";
-import { createAuth } from "../src/auth.ts";
+import { createAuth } from "../../src/core/auth.ts";
 import {
   assertRestrictedRole,
   createDatabase,
   type Database,
   type Scope,
   withScope,
-} from "../src/db/database.ts";
-import { assertMigrated, migrateToLatest } from "../src/db/migrate.ts";
-import { ADMIN_DATABASE_URL, emptyDatabase, migratedDatabase, testConfig } from "./support.ts";
+} from "../../src/db/database.ts";
+import { assertMigrated, migrateToLatest } from "../../src/db/migrate.ts";
+import { ADMIN_DATABASE_URL, emptyDatabase, migratedDatabase, testConfig } from "../support.ts";
 
 test("migrations build an empty database once and change nothing the second time", async () => {
   const db = createDatabase(await emptyDatabase());

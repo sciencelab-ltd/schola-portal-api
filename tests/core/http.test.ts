@@ -3,11 +3,11 @@ import { type AddressInfo, createServer } from "node:net";
 import { createRoute, z } from "@hono/zod-openapi";
 import { HTTPException } from "hono/http-exception";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
-import { createApp } from "../src/app.ts";
-import { createDatabase } from "../src/db/database.ts";
-import { createRouter } from "../src/http.ts";
-import { logger } from "../src/logger.ts";
-import { migratedDatabase, testConfig } from "./support.ts";
+import { createApp } from "../../src/app.ts";
+import { createRouter } from "../../src/core/http.ts";
+import { logger } from "../../src/core/logger.ts";
+import { createDatabase } from "../../src/db/database.ts";
+import { migratedDatabase, testConfig } from "../support.ts";
 
 afterEach(() => void vi.restoreAllMocks());
 

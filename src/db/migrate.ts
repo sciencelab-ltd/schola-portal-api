@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { Kysely } from "kysely";
 import { FileMigrationProvider, Migrator } from "kysely/migration";
-import { loadConfig } from "../config.ts";
-import { logger } from "../logger.ts";
+import { loadConfig } from "../core/config.ts";
+import { logger } from "../core/logger.ts";
 import { createDatabase, type Database } from "./database.ts";
 
 function createMigrator(db: Kysely<Database>): Migrator {

@@ -1,8 +1,8 @@
 import { Kysely, PostgresDialect, sql, type Transaction } from "kysely";
 import pg from "pg";
-import { logger } from "../logger.ts";
+import { logger } from "../core/logger.ts";
 
-/** Tables that queries can use. Each module adds its own; Better Auth manages its tables itself. */
+/** Tables that queries can use. Each module declares its own in `repository.ts`; Better Auth manages its tables itself. */
 // biome-ignore lint/suspicious/noEmptyInterface: the first module adds the first table.
 export interface Database {}
 

@@ -1,5 +1,5 @@
-import { loadConfig } from "./config.ts";
-import { logger } from "./logger.ts";
+import { loadConfig } from "./core/config.ts";
+import { logger } from "./core/logger.ts";
 import { start } from "./server.ts";
 
 try {

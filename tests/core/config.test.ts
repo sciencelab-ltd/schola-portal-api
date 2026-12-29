@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { loadConfig } from "../src/config.ts";
-import { testEnv } from "./support.ts";
+import { loadConfig } from "../../src/core/config.ts";
+import { testEnv } from "../support.ts";
 
 const production = {
   ...testEnv,

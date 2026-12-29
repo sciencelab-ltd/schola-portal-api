@@ -3,9 +3,9 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createApp } from "../src/app.ts";
-import { createDatabase } from "../src/db/database.ts";
-import { testConfig } from "./support.ts";
+import { createApp } from "../../src/app.ts";
+import { createDatabase } from "../../src/db/database.ts";
+import { testConfig } from "../support.ts";
 
 const trusted = await generateKeyPair("RS256");
 const attacker = await generateKeyPair("RS256");

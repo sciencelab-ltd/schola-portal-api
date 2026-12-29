@@ -6,13 +6,22 @@ How the parts work is described in the [architecture](../docs/architecture.md). 
 
 - Node runs the files directly, so use only syntax that disappears when the types are removed: no `enum`, no `namespace`, no constructor parameter properties. Import with the `.ts` extension.
 - Prefer the platform, then an installed library. Add a library only with the feature that uses it.
-- Do no work when a module is imported. `server.ts` creates the long-lived objects and closes them.
+- Do no work when a module is imported. `src/server.ts` creates the long-lived objects and closes them.
 - Biome formats and lints. Give a reason with every `biome-ignore`.
 
 ## Modules
 
-- A feature lives in `src/modules/<name>/`: `people`, `schedule`, `posts`, `notify` or `vault`. Create the folder with its first feature.
-- Call another module through its exported functions, only in the direction the [diagram](../docs/diagrams/backend-architecture/backend-architecture.md) allows. Never query its tables.
+- [Folders](../docs/architecture.md#folders) says what goes where, which module may call which, and how to name the files of a module. `tests/imports.test.ts` checks it.
+- Import another module through its `index.ts` only, types included. Never query its tables: the test cannot see that, so check it in review.
+- `repository.ts` declares the module's tables for Kysely:
+
+  ```ts
+  declare module "../../db/database.ts" {
+    interface Database {
+      groups: { id: string; campus_id: string; name: string };
+    }
+  }
+  ```
 
 ## Routes
 
@@ -26,7 +35,7 @@ How the parts work is described in the [architecture](../docs/architecture.md). 
 ## Data
 
 - Read and write group or personal data only inside `withScope()`, with groups that come from a membership check.
-- Every new table forces row-level security. The list of exceptions in `tests/database.test.ts` is for Better Auth and Kysely only.
+- Every new table forces row-level security. The list of exceptions in `tests/db/database.test.ts` is for Better Auth and Kysely only.
 - A migration that is on `dev` never changes. Add a new file. It must leave the previous version of the API working.
 - After updating Better Auth, a test shows the SQL that is missing. Put it in a new migration.
 - Send a job with the transaction of the change, with identifiers only.
@@ -40,4 +49,4 @@ How the parts work is described in the [architecture](../docs/architecture.md). 
 
 ## Settings
 
-Add a setting only for something that differs between deployments. Update `src/config.ts` and `.env.example` together. Anything a deployment cannot run safely without must stop the start.
+Add a setting only for something that differs between deployments. Update `src/core/config.ts` and `.env.example` together. Anything a deployment cannot run safely without must stop the start.

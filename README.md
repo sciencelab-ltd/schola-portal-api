@@ -34,7 +34,7 @@ scripts/smoke-container.sh    # builds the image, migrates, starts and stops it
 
 ## Settings
 
-[`src/config.ts`](src/config.ts) reads every setting from the environment, and [`.env.example`](.env.example) lists them. The API does not start with a missing or invalid one. Staging and production also need https addresses, Cloudflare Access, and no `CHANGE_ME` placeholder.
+[`src/core/config.ts`](src/core/config.ts) reads every setting from the environment, and [`.env.example`](.env.example) lists them. The API does not start with a missing or invalid one. Staging and production also need https addresses, Cloudflare Access, and no `CHANGE_ME` placeholder.
 
 ## Learn more
 

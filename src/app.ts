@@ -3,13 +3,13 @@ import { contextStorage } from "hono/context-storage";
 import { csrf } from "hono/csrf";
 import { requestId } from "hono/request-id";
 import type { Kysely } from "kysely";
-import { requireAccess } from "./access.ts";
-import { createAuth } from "./auth.ts";
-import type { Config } from "./config.ts";
+import { requireAccess } from "./core/access.ts";
+import { createAuth } from "./core/auth.ts";
+import type { Config } from "./core/config.ts";
+import { createRouter, handleError, handleNotFound } from "./core/http.ts";
+import { logger } from "./core/logger.ts";
+import { handleLive, handleReady, systemRoutes } from "./core/system.ts";
 import type { Database } from "./db/database.ts";
-import { createRouter, handleError, handleNotFound } from "./http.ts";
-import { logger } from "./logger.ts";
-import { handleLive, handleReady, systemRoutes } from "./system.ts";
 
 export function createApp(config: Config, db: Kysely<Database>) {
   const app = createRouter();

@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { username } from "better-auth/plugins";
 import type { Kysely, Transaction } from "kysely";
+import type { Database } from "../db/database.ts";
 import type { Config } from "./config.ts";
-import type { Database } from "./db/database.ts";
 import { logger } from "./logger.ts";
 
 function authOptions(db: Kysely<Database>, config: Config) {

@@ -3,10 +3,10 @@ import type { AddressInfo } from "node:net";
 import { serve } from "@hono/node-server";
 import { PgBoss } from "pg-boss";
 import { createApp } from "./app.ts";
-import type { Config } from "./config.ts";
+import type { Config } from "./core/config.ts";
+import { logger } from "./core/logger.ts";
 import { assertRestrictedRole, createDatabase } from "./db/database.ts";
 import { assertMigrated } from "./db/migrate.ts";
-import { logger } from "./logger.ts";
 
 // Together below the stop_grace_period in compose.yml, after which Docker kills the process.
 const REQUEST_GRACE_MS = 10_000;

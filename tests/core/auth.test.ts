@@ -1,8 +1,8 @@
 import { sql } from "kysely";
 import { expect, test } from "vitest";
-import { createApp } from "../src/app.ts";
-import { createAccount } from "../src/auth.ts";
-import { migratedDatabase, testConfig } from "./support.ts";
+import { createApp } from "../../src/app.ts";
+import { createAccount } from "../../src/core/auth.ts";
+import { migratedDatabase, testConfig } from "../support.ts";
 
 const config = testConfig();
 const account = { username: "hs.10a1.07", password: "mat-khau-gia-de-test" };

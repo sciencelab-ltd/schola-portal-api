@@ -3,8 +3,8 @@ import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { type Kysely, sql } from "kysely";
-import packageJson from "../package.json" with { type: "json" };
-import type { Database } from "./db/database.ts";
+import packageJson from "../../package.json" with { type: "json" };
+import type { Database } from "../db/database.ts";
 import { createRouter, problemResponse } from "./http.ts";
 import { logger } from "./logger.ts";
 

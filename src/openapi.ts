@@ -1,6 +1,6 @@
 // Print the OpenAPI document. `bun run openapi` writes it to openapi.json.
 import { createApp } from "./app.ts";
-import { loadConfig } from "./config.ts";
+import { loadConfig } from "./core/config.ts";
 import { createDatabase } from "./db/database.ts";
 
 // Nothing connects: the routes are only described.

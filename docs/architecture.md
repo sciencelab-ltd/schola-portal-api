@@ -2,25 +2,58 @@
 
 One process serves the HTTP API and runs the background jobs. The code is divided into modules, which are planned in the [diagrams](diagrams/backend-architecture/backend-architecture.md). This page describes what exists today.
 
-## Files
+## Folders
 
 ```text
 src/
   main.ts          entry point: settings, start, signals
   server.ts        database, job queue and HTTP server; the order in which they stop
   app.ts           middleware and routes
-  config.ts        settings, checked at startup
-  http.ts          routers, error responses
-  access.ts        Cloudflare Access check for /api/v1/admin
-  auth.ts          Better Auth, accounts without a real email
-  system.ts        health, readiness, system info
-  logger.ts        JSON logs
   openapi.ts       prints openapi.json
+  core/
+    config.ts      settings, checked at startup
+    http.ts        routers, error responses
+    access.ts      Cloudflare Access check for /api/v1/admin
+    auth.ts        Better Auth, accounts without a real email
+    system.ts      health, readiness, system info
+    logger.ts      JSON logs
   db/              connection, scope for row-level security, migrations
-tests/             run against PostgreSQL 18
+  modules/         people, schedule, posts, notify, vault: empty until their first feature
+tests/             same folders as src/, run against PostgreSQL 18
 ```
 
-A feature adds `src/modules/<name>/`, which holds its routes, queries and jobs. A module calls another one through its exported functions and never reads its tables. The allowed calls are in the first diagram.
+| Folder | Contains | Does not contain | May be imported from |
+| --- | --- | --- | --- |
+| `src/` | The four files above, which put the parts together | Anything a feature needs | Nowhere |
+| `src/core/` | What every request or job needs, whatever the feature | Rules or names of a feature | Everywhere |
+| `src/db/` | Connection, `withScope()`, all migrations in one order | Queries of a feature | Everywhere |
+| `src/modules/<name>/` | One module of the [first diagram](diagrams/backend-architecture/backend-architecture.md#1-năm-module): its routes, rules, queries and jobs | Queries on the tables of another module | `src/`, and the modules that the diagram allows, through `index.ts` only |
+| `tests/` | Tests of the same folder in `src/`, and what they share | | `tests/` |
+
+A module may call these others. `people` and `vault` call no module, and no module calls `vault`.
+
+| Module | May call |
+| --- | --- |
+| `posts` | `people`, `schedule`, `notify` |
+| `schedule` | `people`, `notify` |
+| `notify` | `people` |
+
+[`tests/imports.test.ts`](../tests/imports.test.ts) checks all of this in CI, except which tables a query reads. It also refuses a file in a new folder. To add a folder or a call between modules, agree on it in an issue, then change the diagram, these tables and the test together.
+
+### Files of a module
+
+Create a file when there is something to put in it.
+
+| File | Contains |
+| --- | --- |
+| `index.ts` | What `src/` and other modules may use. The only file they import |
+| `routes.ts` | HTTP routes: check the input, call the service, shape the response |
+| `schemas.ts` | Zod schemas of the routes |
+| `service.ts` | Rules and permission checks, the transaction of a change |
+| `repository.ts` | Queries, and the types of the module's tables |
+| `jobs.ts` | Background jobs: queue names and workers |
+
+When a file grows too long, split it by topic inside the module, for example `timetable-file.ts`. Code that two modules need belongs to the module they both may call, or to `core/` when it knows nothing about a feature.
 
 Node runs the TypeScript files directly by removing the types, so there is no build. `tsc` only checks them.
 
@@ -98,9 +131,11 @@ Put identifiers in a job, not content. A job can run twice, so running it again 
 
 On `SIGTERM` the API stops accepting connections, gives running requests 10 seconds and running jobs 15 seconds, then disconnects. pg-boss marks a job that did not finish as failed, and retries it if the queue allows. `compose.yml` waits 30 seconds before it kills the container.
 
-## Planned, not installed
+## Planned, not built
 
-Each library arrives with the first feature that uses it.
+**Search in public exam papers (F09).** `posts` will ask `cms` at `http://cms:4321` inside the Docker network. `cms` ignores accents and returns published posts only. The API never reads the `schola_cms` database. The endpoint is not designed yet.
+
+Each library below arrives with the first feature that uses it.
 
 | Library | For | Note |
 | --- | --- | --- |

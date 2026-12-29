@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { onTestFinished } from "vitest";
-import { type Config, loadConfig } from "../src/config.ts";
+import { type Config, loadConfig } from "../src/core/config.ts";
+import { logger } from "../src/core/logger.ts";
 import { createDatabase } from "../src/db/database.ts";
 import { migrateToLatest } from "../src/db/migrate.ts";
-import { logger } from "../src/logger.ts";
 
 logger.level = "silent";
 
