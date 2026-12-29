@@ -1,0 +1,17 @@
+# Throwaway PostgreSQL for the tests, in memory. Same version as schola-portal-infra.
+name: schola-portal-api-test
+
+services:
+  postgres:
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs: /var/lib/postgresql
+    healthcheck:
+      # Over TCP: the temporary server that prepares the data listens on the Unix socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
