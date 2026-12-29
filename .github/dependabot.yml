@@ -8,7 +8,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-    target-branch: dev
     commit-message:
       prefix: build
       include: scope
@@ -23,7 +22,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-    target-branch: dev
     commit-message:
       prefix: build
       include: scope
@@ -36,7 +34,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-    target-branch: dev
     commit-message:
       prefix: build
       include: scope
@@ -52,7 +49,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-    target-branch: dev
     commit-message:
       prefix: build
       include: scope
